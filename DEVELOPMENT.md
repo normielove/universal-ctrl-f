@@ -2,7 +2,7 @@
 
 ## Phase 1.6 · v0.1.6
 
-Commit `fcd8255` preserves Phase 1.5. The release candidate keeps its extension search behavior and permissions. Tooling and the product website live outside the extension bundle.
+Commit `8575470` preserves Phase 1.5. Version 0.1.6 keeps its extension search behavior and permissions. Tooling and the product website live outside the extension bundle.
 
 - `npm run build` uses `tsconfig.extension.json` and `vite.config.ts` for `dist/`. The independent `vite.site.ts` builds the three pages under `website/` to `site-dist/` with relative assets. Only website output is deployed. The shared logo and browser screenshots are explicit build inputs.
 - The website derives normalized text and the displayed article from the same blocks in `website/samples.ts`. The ordinary `searchPages` function supplies results. The demo uses the shared literal pattern to map hits across blocks, creates text nodes and marks and scrolls just its reader. It imports no browser adapter. `SITE_REPOSITORY` provides optional GitHub links at build time.
@@ -17,7 +17,7 @@ The remaining sections explain how the original extension works and how the meas
 
 ## Phase 1.5 · v0.1.5
 
-Phase 1 is preserved in local commit `9b6e4ce`. Phase 1.5 keeps the linear search and adds passage selection, scrolling, page highlights and an accessible find bar. The implementation uses TypeScript and platform APIs. All packages in `package.json` are development dependencies. No dependency or permission was added for this phase.
+Phase 1 is preserved in commit `9b13663`. Phase 1.5 keeps the linear search and adds passage selection, scrolling, page highlights and an accessible find bar. The implementation uses TypeScript and platform APIs. All packages in `package.json` are development dependencies. No dependency or permission was added for this phase.
 
 ## From a popup result to a passage
 

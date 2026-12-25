@@ -37,7 +37,9 @@ Open [the local interactive demo](http://127.0.0.1:4173/#demo). A hosted URL wil
 
 ## Installation
 
-1. From a checkout, run `npm ci` and `npm run build`. If you already have the versioned release ZIP, extract it into a permanent directory instead.
+This is a manual installation for Chrome and Brave. The extension is not on the Chrome Web Store.
+
+1. Extract the versioned extension ZIP into a permanent directory. To build from the [source repository](https://github.com/normielove/universal-ctrl-f), run `npm ci` and `npm run build`.
 2. Open `chrome://extensions` or `brave://extensions`, enable **Developer mode** and choose **Load unpacked**.
 3. Select `dist/` or the extracted directory containing `manifest.json`. Pin the extension and open a normal webpage.
 4. Type a query. Choose **Enable all tabs** to include other webpages. **Use current tab only** revokes the broad grant.

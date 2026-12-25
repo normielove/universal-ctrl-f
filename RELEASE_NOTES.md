@@ -8,7 +8,9 @@ Search a word or phrase in the current page, or grant optional website access to
 
 ## Installation
 
-Extract universal-ctrl-f-0.1.6.zip into a permanent folder. Enable Developer mode in your browser’s extensions manager and choose Load unpacked. Select the folder containing manifest.json. To update an existing unpacked copy, replace its production files in the same folder and click Reload.
+Download the universal-ctrl-f-0.1.6.zip release asset and extract it into a permanent folder. Open chrome://extensions in Chrome or brave://extensions in Brave. Enable Developer mode, choose Load unpacked and select the extracted folder containing manifest.json.
+
+Pin Universal Ctrl+F and open it on an ordinary webpage. For updates, replace the production files in the same folder and click Reload in the extensions manager.
 
 ## Permissions and limitations
 
