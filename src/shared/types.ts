@@ -6,6 +6,20 @@ export interface TabInfo {
 
 export interface PageDocument extends TabInfo {
   text: string;
+  documentId?: string;
+}
+
+export interface Passage {
+  query: string;
+  offset: number;
+  before: string;
+  after: string;
+}
+
+export interface NavigationRequest {
+  tabId: number;
+  documentId?: string;
+  passage: Passage;
 }
 
 export interface SnippetPart {

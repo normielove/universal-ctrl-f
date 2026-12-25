@@ -1,5 +1,5 @@
 import type { PageDocument, SearchResult, SnippetPart } from '../shared/types';
-import { normalizeWhitespace } from '../utils/text';
+import { literalPattern, normalizeWhitespace } from '../utils/text';
 
 const CONTEXT_BEFORE = 52;
 const CONTEXT_AFTER = 100;
@@ -41,7 +41,7 @@ export function searchPages(pages: readonly PageDocument[], query: string): Sear
 
   // A literal Unicode-aware pattern keeps offsets in the original string, even
   // when lowercasing a character would change its length.
-  const pattern = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&'), 'giu');
+  const pattern = literalPattern(term);
   const results: SearchResult[] = [];
   for (const { id, title, domain, text } of pages) {
     const body = normalizeWhitespace(text);

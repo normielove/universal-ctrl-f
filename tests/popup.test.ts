@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { activateTab } from '../src/browser/tabs';
+import type { NavigationRequest } from '../src/shared/types';
 
 const markup = readFileSync('index.html', 'utf8');
 const first = { id: 4, url: 'https://first.example/', title: 'First', incognito: false };
@@ -19,6 +21,12 @@ async function type(value: string) {
 
 async function launch(granted = false) {
   const api = {
+    runtime: {
+      sendMessage: vi.fn(async ({ tabId }: NavigationRequest) => {
+        await activateTab(tabId);
+        return true;
+      }),
+    },
     permissions: {
       contains: vi.fn().mockResolvedValue(granted),
       request: vi.fn().mockResolvedValue(false),
@@ -53,6 +61,25 @@ afterEach(() => {
 });
 
 describe('popup', () => {
+  it('sends only a bounded anchor for the clicked occurrence in the original document', async () => {
+    const api = await launch();
+    vi.spyOn(window, 'close').mockImplementation(() => {});
+    api.scripting.executeScript.mockResolvedValueOnce([
+      { documentId: 'doc-id', result: 'First cat. Second CAT. ' + 'x'.repeat(500) },
+    ]);
+    await type('cat');
+    element('results').querySelectorAll('mark')[1]!.click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(api.runtime.sendMessage).toHaveBeenCalledTimes(1);
+    const message = api.runtime.sendMessage.mock.calls[0]![0];
+    expect(message).toMatchObject({
+      tabId: 4,
+      documentId: 'doc-id',
+      passage: { query: 'cat', offset: 18, before: 'First cat. Second ' },
+    });
+    expect(message.passage.after.length).toBeLessThanOrEqual(48);
+    expect(message).not.toHaveProperty('text');
+  });
   it('waits for a query and explicit permission, staying on the current tab after denial', async () => {
     const api = await launch();
     await type('  ');

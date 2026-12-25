@@ -323,6 +323,10 @@ h2 {
   font-size: 13px;
   overflow-wrap: anywhere;
 }
+mark:hover {
+  outline: 1px solid #c4c2ff;
+  background: #6a59c9;
+}
 mark {
   color: #e2e1ff;
   background: #514f91;

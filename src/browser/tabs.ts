@@ -33,7 +33,11 @@ async function readTab(tab: TabInfo): Promise<PageDocument | null> {
       3500,
     );
     if (typeof frame?.result !== 'string') return null;
-    return { ...tab, text: frame.result };
+    return {
+      ...tab,
+      text: frame.result,
+      ...(frame.documentId && { documentId: frame.documentId }),
+    };
   } catch {
     // Navigation, denied access and closed tabs must not lose other matches.
     return null;

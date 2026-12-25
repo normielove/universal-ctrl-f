@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="UTF-8" />
+  <title>Reading room · Field notes</title>
+  <style>
+    :root {
+      font: 17px/1.75 system-ui;
+      background: #fafafa;
+      color: #202332;
+      --muted: #65687a;
+      --line: #dddfe7;
+    }
+    :root.dark {
+      background: #181b24;
+      color: #e1e6ef;
+      --muted: #a4aabf;
+      --line: #36394a;
+    }
+    body {
+      margin: 0;
+    }
+    article {
+      max-width: 660px;
+      margin: 940px auto;
+      padding: 0 24px;
+    }
+    header {
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      font-weight: 600;
+    }
+    h1 {
+      font:
+        600 38px/1.18 Georgia,
+        serif;
+      margin: 30px 0 24px;
+    }
+    h2 {
+      font-size: 21px;
+      letter-spacing: -0.3px;
+      margin: 28px 0 10px;
+    }
+    p {
+      margin: 10px 0;
+    }
+    aside {
+      color: var(--muted);
+      border-left: 3px solid #8883ed;
+      padding: 0 18px;
+      margin-top: 24px;
+      font-size: 15px;
+    }
+    #scroll {
+      height: 225px;
+      overflow: auto;
+      margin: 80px auto 920px;
+      max-width: 500px;
+      border: 1px solid var(--line);
+    }
+    #nested {
+      margin: 840px 0;
+      text-align: center;
+    }
+    button {
+      color: red !important;
+      font-size: 55px !important;
+    }
+    .large {
+      margin: 0 2em;
+    }
+  </style>
+  <body>
+    <article>
+      <header>FIELD NOTES &nbsp; / &nbsp; 07 &nbsp; &nbsp; &nbsp; FOCUS</header>
+      <h1>Make space for concentration</h1>
+      <p>
+        What makes a quiet hour useful? Start by setting a small, concrete goal for the work ahead.
+        Leave enough time to finish a thought.
+      </p>
+      <p id="line">
+        Choose a regular time for deep work. Protect that block of <strong id="target">deep</strong>
+        <em>work</em> by moving meetings and messages into the afternoon.
+      </p>
+      <h2>Start with a clear question</h2>
+      <p>
+        Write down what you want to understand. If you get stuck, take a short break and return to
+        the same question.
+      </p>
+      <aside>Put the notebook beside your keyboard before you finish for the day.</aside>
+    </article>
+    <div id="scroll"><p id="nested">DEEP WORK</p></div>
+    <textarea>privatefixture</textarea>
+    <div hidden>privatefixture</div>
+    <p contenteditable>privatefixture</p>
+    <script>
+      if (location.search === '?large') {
+        const main = document.createElement('main');
+        main.className = 'large';
+        for (let i = 1; i <= 10000; i++) {
+          const p = document.createElement('p');
+          p.textContent =
+            'A regular paragraph for measuring local document search. Each paragraph takes up space in the page. ' +
+            (i % 100 === 0 ? 'trajectory' : 'chapter');
+          main.append(p);
+        }
+        document.body.replaceChildren(main);
+      }
+    </script>
+  </body>
+</html>

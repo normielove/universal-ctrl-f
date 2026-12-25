@@ -1,6 +1,8 @@
 import { changeAccess, hasAllTabsAccess } from '../browser/permissions';
 import { activateTab, listTabs, readPages } from '../browser/tabs';
 import { searchPages } from '../search/linear';
+import { locatePassage } from '../search/passage';
+import { openPassage } from '../browser/open';
 import type { PageDocument, TabInfo } from '../shared/types';
 import * as view from './view';
 
@@ -138,11 +140,23 @@ async function reload() {
   }
 }
 
-function openTab(id: number) {
-  void activateTab(id)
+let opening = false;
+function openTab(id: number, occurrence = 0) {
+  if (opening) return;
+  const page = pages?.find((item) => item.id === id);
+  const passage = page && locatePassage(page.text, view.query.value, occurrence);
+  if (view.query.value.trim() && !passage) {
+    view.showNotice('The results changed. Please choose a match again.');
+    void reload();
+    return;
+  }
+  opening = true;
+  const action = page && passage ? openPassage(page, passage) : activateTab(id);
+  void action
     .then(() => window.close())
     .catch(() => {
-      view.showNotice('That tab closed or is no longer available. The list has been refreshed.');
+      opening = false;
+      view.showNotice('That tab closed, changed or is no longer accessible. Refreshing the list.');
       void reload();
     });
 }

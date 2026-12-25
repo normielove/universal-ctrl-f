@@ -57,7 +57,9 @@ function label(className: string, text: string) {
   return div;
 }
 
-function createRow(row: Row, open: (id: number) => void) {
+type OpenResult = (id: number, occurrence?: number) => void;
+
+function createRow(row: Row, open: OpenResult) {
   const option = document.createElement('div');
   option.className = 'result';
   option.id = 'tab-' + row.id;
@@ -75,10 +77,17 @@ function createRow(row: Row, open: (id: number) => void) {
   copy.append(label('title', row.title), label('domain', row.domain));
   if (row.snippet) {
     const snippet = label('snippet', '');
+    let occurrence = 0;
     // Treat page text as untrusted, including the parts inside highlights.
     for (const part of row.snippet) {
       if (part.match) {
         const mark = document.createElement('mark');
+        const index = occurrence++;
+        mark.title = 'Go to this occurrence';
+        mark.onclick = (event) => {
+          event.stopPropagation();
+          open(row.id, index);
+        };
         mark.textContent = part.text;
         snippet.append(mark);
       } else {
@@ -112,7 +121,7 @@ export function openSelection() {
   results.querySelector<HTMLElement>('[aria-selected="true"]')?.click();
 }
 
-export function showRows(rows: Row[], summary: string, open: (id: number) => void) {
+export function showRows(rows: Row[], summary: string, open: OpenResult) {
   panel.className = '';
   message.hidden = true;
   status.textContent = summary;
