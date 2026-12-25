@@ -67,8 +67,8 @@
           <a href="#demo">Demo</a><a href="#features">Features</a><a href="#privacy">Privacy</a
           ><a href="#faq">FAQ</a><!--repository-->
         </nav>
-        <a class="button quiet compact" href="#install" aria-label="Set up manually"
-          ><svg><use href="#download" /></svg>Set up<span> manually</span></a
+        <a class="button quiet compact" href="#install" aria-label="Install the extension"
+          ><svg><use href="#download" /></svg>Install<span> extension</span></a
         >
         <button
           class="mobile-menu"
@@ -84,18 +84,18 @@
       <section class="hero wrap">
         <div class="hero-text">
           <h1>
-            Search every open tab.<br /><span>Jump directly to<br />the answer.</span>
+            Search your open tabs.<br /><span>Jump directly to<br />the answer.</span>
           </h1>
           <p>
-            Find text across your open tabs, preview matching passages, and jump straight to the
-            words you need.
+            Find a phrase in Chrome or Brave, even if you forgot which tab it was in. Search stays
+            on your device.
           </p>
           <div class="actions">
             <a class="button primary" href="#demo"
               ><svg viewBox="0 0 24 24"><path d="m6 4 13 8-13 8Z" fill="currentColor" /></svg>Try
-              live demo</a
-            ><a class="button quiet" href="#how"
-              >How it works <svg><use href="#arrow" /></svg
+              demo</a
+            ><a class="button quiet" href="#install"
+              >Get extension <svg><use href="#arrow" /></svg
             ></a>
           </div>
           <div class="compatibility">
@@ -180,8 +180,11 @@
           </div>
         </div>
         <p class="caption">
-          <svg><use href="#shield" /></svg> This demo searches sample pages only. Your browser tabs
-          stay private.
+          <svg><use href="#shield" /></svg>
+          <span
+            >This demo searches five sample pages.
+            <a href="#install">Install the extension to search your tabs →</a></span
+          >
         </p>
         <noscript>Enable JavaScript to try the sample search.</noscript>
       </section>
@@ -298,42 +301,60 @@
             <summary>Measurement details</summary>
             <p>
               The synthetic page contained 1,070,305 UTF-16 units. Each run timed the interval from
-              input to popup results. These Phase 1.5 measurements are a local baseline. Performance
-              varies with hardware, content and tab count.
+              input to popup results. Performance varies with hardware, content and tab count.
             </p>
           </details>
         </div>
       </section>
       <section class="wrap section split" id="install">
         <div>
-          <div class="eyebrow">Manual installation</div>
-          <h2>Load it locally.</h2>
+          <div class="eyebrow">Desktop extension</div>
+          <h2>Search your own tabs.</h2>
           <p>
             Version
             <!--version-->
-            · Developer mode for Chrome and Brave
+            for Chrome and Brave. Install manually with Developer mode.
           </p>
+          <div class="download-row"><!--obtain--></div>
           <div class="install-links">
-            <a href="./release.html">Release notes →</a><!--releases--><!--repository-->
+            <a href="./release.html">Release notes →</a><!--repository-->
           </div>
         </div>
         <ol>
           <li>
-            <h3>Get the extension</h3>
-            <p><!--obtain--></p>
-          </li>
-          <li>
-            <h3>Extract the ZIP</h3>
+            <h3>Download and unzip</h3>
             <p>
-              Keep the extracted folder somewhere permanent. It should contain
+              Keep the extracted folder in a permanent location. Open it and check that you see
               <code>manifest.json</code>.
             </p>
           </li>
           <li>
-            <h3>Load unpacked</h3>
+            <h3>Load the extension</h3>
             <p>
-              Open <code>chrome://extensions</code> or <code>brave://extensions</code>. Enable
-              Developer mode, choose <strong>Load unpacked</strong> and select the extracted folder.
+              Go to <code>chrome://extensions</code> or <code>brave://extensions</code>. Turn on
+              Developer mode, click <strong>Load unpacked</strong> and choose that folder.
+            </p>
+          </li>
+          <li>
+            <h3>Enable all tabs</h3>
+            <p>
+              Open the extension on a webpage. It starts with just that tab. Choose
+              <strong>Enable all tabs</strong> and approve website access to search other open
+              pages.
+            </p>
+          </li>
+          <li>
+            <h3>Try a search</h3>
+            <p>
+              Open
+              <a
+                href="https://www.gutenberg.org/files/11/11-h/11-h.htm"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Alice’s Adventures in Wonderland</a
+              >
+              in a new tab. Switch back here and open the extension. Search for
+              <strong>Cheshire Cat</strong> and select the book to jump to the highlighted passage.
             </p>
           </li>
         </ol>

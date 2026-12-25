@@ -1,6 +1,7 @@
 /* global document, location, innerWidth, scrollTo */
 import { strict as assert } from 'node:assert';
 import { log } from 'node:console';
+import { createHash } from 'node:crypto';
 import { readFileSync, existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, resolve } from 'node:path';
@@ -15,6 +16,8 @@ const mime = {
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
+  '.zip': 'application/zip',
+  '.sha256': 'text/plain',
 };
 const server = createServer((req, res) => {
   const path = req.url.split('?')[0];
@@ -103,7 +106,7 @@ try {
   assert.equal(await tabs.count(), 5);
   assert.ok((await result.count()) >= 2);
   await shot('home');
-  await page.locator('.primary').click();
+  await page.locator('.hero .primary').click();
   await shot('demo', '#demo');
   if (capture) await page.screenshot({ path: 'test-results/site-full.png', fullPage: true });
   for (const button of await page.locator('.suggestions button').all()) {
@@ -168,6 +171,23 @@ try {
     await a.click();
     assert.ok(page.url().endsWith(hash));
   }
+  // Test a real download under the repository prefix, including the filename and exact bytes.
+  const { name, version } = JSON.parse(readFileSync('package.json', 'utf8'));
+  const zipName = name + '-' + version + '.zip';
+  const archive = readFileSync('releases/' + zipName);
+  const digest = createHash('sha256').update(archive).digest('hex');
+  for (const [selector, expectedName, expected] of [
+    ['.download', zipName, archive],
+    ['.checksum', zipName + '.sha256', digest + '  ' + zipName + '\n'],
+  ]) {
+    const link = page.locator('#install ' + selector);
+    assert.equal(await link.getAttribute('href'), './downloads/' + expectedName);
+    const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
+    assert.equal(download.suggestedFilename(), expectedName);
+    const file = await download.path();
+    if (typeof expected === 'string') assert.equal(readFileSync(file, 'utf8'), expected);
+    else assert.deepEqual(readFileSync(file), expected);
+  }
   await open('privacy.html');
   assert.equal(await page.locator('h1').innerText(), 'Privacy policy');
   await open('release.html');
@@ -194,7 +214,7 @@ try {
   assert.deepEqual(errors, []);
   log(
     name,
-    'PASS · subpath, asset loading, desktop/mobile demo, navigation, privacy, release and FAQ',
+    'PASS · subpath, asset loading, ZIP, checksum, desktop/mobile demo, navigation, privacy, release and FAQ',
   );
 } finally {
   await browser.close();

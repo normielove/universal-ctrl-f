@@ -8,9 +8,9 @@ Search a word or phrase in the current page, or grant optional website access to
 
 ## Installation
 
-Download the universal-ctrl-f-0.1.6.zip release asset and extract it into a permanent folder. Open chrome://extensions in Chrome or brave://extensions in Brave. Enable Developer mode, choose Load unpacked and select the extracted folder containing manifest.json.
+Download universal-ctrl-f-0.1.6.zip from the installation section of the website and extract it into a permanent folder. Open chrome://extensions in Chrome or brave://extensions in Brave. Enable Developer mode, choose Load unpacked and select the extracted folder containing manifest.json.
 
-Pin Universal Ctrl+F and open it on an ordinary webpage. For updates, replace the production files in the same folder and click Reload in the extensions manager.
+Pin Universal Ctrl+F and open it on an ordinary webpage. Choose Enable all tabs and approve optional website access to search other tabs. To revoke access, choose “Use current tab only”. For updates, replace the production files in the same folder and click Reload in the extensions manager.
 
 ## Permissions and limitations
 

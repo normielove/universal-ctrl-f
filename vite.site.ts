@@ -1,8 +1,11 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import metadata from './package.json' with { type: 'json' };
 const { version } = metadata;
+const filename = metadata.name + '-' + version + '.zip';
+const download = './downloads/' + filename;
 
 const slug = process.env.SITE_REPOSITORY || '';
 if (slug && !/^[a-z0-9-]+\/[a-z0-9_.-]+$/i.test(slug))
@@ -59,6 +62,15 @@ export default defineConfig({
         });
       },
       generateBundle() {
+        // site:build first packages and validates the extension from this same checkout.
+        const zip = readFileSync('releases/' + filename);
+        const digest = createHash('sha256').update(zip).digest('hex');
+        this.emitFile({ type: 'asset', fileName: 'downloads/' + filename, source: zip });
+        this.emitFile({
+          type: 'asset',
+          fileName: 'downloads/' + filename + '.sha256',
+          source: digest + '  ' + filename + '\n',
+        });
         this.emitFile({
           type: 'asset',
           fileName: 'inter-license.txt',
@@ -67,25 +79,23 @@ export default defineConfig({
       },
       transformIndexHtml: {
         order: 'pre',
-        handler(html) {
+        handler(html, context) {
           const repository = repo ? '<a href="' + repo + '">GitHub ↗</a>' : '';
-          const releases = repo ? '<a href="' + repo + '/releases">GitHub releases ↗</a>' : '';
+          const obtain = context.server
+            ? '<p>Run <code>npm run package</code> to create the ZIP in <code>releases/</code>.</p>'
+            : '<a class="button primary download" href="' +
+              download +
+              '" download>' +
+              '<svg aria-hidden="true"><use href="#download" /></svg>Download ZIP</a>' +
+              '<a class="checksum" href="' +
+              download +
+              '.sha256" download>SHA-256 checksum</a>';
           return html
             .replaceAll('<!--repository-->', repository)
-            .replaceAll('<!--releases-->', releases)
+            .replace('<!--obtain-->', () => obtain)
             .replaceAll('<!--version-->', version)
             .replace('<!--policy-->', () => article('PRIVACY.md'))
-            .replace('<!--notes-->', () => article('RELEASE_NOTES.md'))
-            .replace(
-              '<!--obtain-->',
-              repo
-                ? 'Get the versioned ZIP from <a href="' +
-                    repo +
-                    '/releases">GitHub releases</a> when available, or build from <a href="' +
-                    repo +
-                    '">source</a>.'
-                : 'From the project directory, run <code>npm ci</code> and <code>npm run package</code>. The ZIP appears in <code>releases/</code>.',
-            );
+            .replace('<!--notes-->', () => article('RELEASE_NOTES.md'));
         },
       },
     },
