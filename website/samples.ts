@@ -1,0 +1,101 @@
+import { normalizeWhitespace } from '../src/utils/text';
+
+// The search corpus and the reader are derived from the very same paragraphs.
+export const samples = [
+  {
+    label: 'Web APIs',
+    icon: 'code',
+    domain: 'developer.example',
+    title: 'Understanding HTTP caching',
+    body: [
+      'A browser cache stores a copy of a response so the next request can reuse it. A good policy keeps a page fast while letting updates reach readers.',
+      '## Freshness and reuse',
+      'The Cache-Control header tells a browser how long it can reuse an asset. A max-age of 600 gives the response ten minutes of freshness.',
+      'For a concrete example, imagine opening a travel guide. You navigate from a street map to a station timetable. Both pages share the same stylesheet, which is already on your device.',
+      '## Conditional requests',
+      'When the cached copy expires, the browser can send an entity tag with its next request. If the file is unchanged, the server replies with a small confirmation.',
+      'That round trip still adds latency. For static assets with a version in the filename, a long lifetime can remove many of these checks.',
+      '## Private responses',
+      'A shared cache can serve many people. Mark a personal dashboard private so intermediaries do not reuse one person’s response for another visitor.',
+      '## Inspect a request',
+      'Open the network panel and reload the page twice. Compare the transferred bytes and check whether the second response came from memory or disk.',
+    ],
+  },
+  {
+    label: 'Algorithms',
+    icon: 'tree',
+    domain: 'algorithms.example',
+    title: 'Binary search in practice',
+    body: [
+      'Binary search narrows a sorted collection to a single candidate. Each comparison discards roughly half of the remaining interval.',
+      '## Choose the middle',
+      'Start with two boundaries. Read the value halfway between them. If it is too small, move the lower boundary past the middle. Otherwise, keep the left half.',
+      'The data must stay sorted under the comparison rule. A list of station names sorted by arrival time does not qualify.',
+      '## Finding a boundary',
+      'A variation of binary search finds the first position that can accept a new value. Keep the upper boundary exclusive and stop when both boundaries meet.',
+      'Test the empty list, a value before the first item and values repeated across the midpoint. These cases expose common off-by-one errors.',
+      '## Cost on real hardware',
+      'A million sorted records take about twenty comparisons. A jump to a distant memory address may miss the CPU cache. For a tiny list, a sequential pass can finish sooner.',
+      'When comparing approaches, record both the number of comparisons and elapsed time. Repeat the experiment with the target in several different positions.',
+    ],
+  },
+  {
+    label: 'Kyoto guide',
+    icon: 'map',
+    domain: 'fieldnotes.example',
+    title: 'A quiet morning in Kyoto',
+    body: [
+      'Our walk through Kyoto begins along the Kamo River just after sunrise. The city is still waking up, and a few cyclists follow the water north.',
+      '## Follow the river',
+      'Start at the bridge by the old shopping streets. Follow the lower path until the river forks. From the bank, the mountains look almost blue in the morning light.',
+      'Cross slowly on the footbridge and stop for tea. A pocket notebook is handy for sketching the route back.',
+      '## A detour for breakfast',
+      'The side streets of northern Kyoto are full of small bakeries. Pick up a warm roll and a piece of fruit for the next stretch of the walk.',
+      'On a wet morning, take the covered arcade. The sound of rain on the roof follows you past baskets of vegetables and stacks of blue pottery.',
+      '## Before heading back',
+      'Save an offline map before leaving your room. Mark one station near the river and another near the market. That leaves the afternoon open for a spontaneous detour.',
+      'On the journey back through Kyoto, look for the stepping stones where the two streams meet.',
+    ],
+  },
+  {
+    label: 'Research',
+    icon: 'chart',
+    domain: 'labnotes.example',
+    title: 'Measuring interface latency',
+    body: [
+      'How long does a reader wait between a keystroke and a useful result? This study design separates input latency from the time needed to draw the interface.',
+      '## Study design',
+      'Use the same device for each trial. Keep the document length fixed, randomize query order and record the time of the first visible update.',
+      'Include a short reading task between trials. Participants should have time to verify the answer before moving to the next prompt.',
+      '## Sources of variation',
+      'The first query may load data or trigger layout work that later queries avoid. Record cold and warm trials separately.',
+      'A deliberate delay can improve responsiveness during fast typing. Include it in the end-to-end latency measurement and report it alongside the processing time.',
+      '## Reporting the results',
+      'Publish the individual timings with a median and a description of the hardware. A single average can hide a slow interaction that matters to the reader.',
+      'The study protocol should describe which screen event ends the measurement. Detecting a result in the document can happen before that result is visible.',
+    ],
+  },
+  {
+    label: 'Product spec',
+    icon: 'box',
+    domain: 'product.example',
+    title: 'Offline reading list',
+    body: [
+      'Readers can save an article for a train journey and open it later without a connection. The local cache holds a text copy and the date of the last successful update.',
+      '## Reader experience',
+      'A saved item shows the article title, source and estimated reading time. For example, a reader could save a Kyoto walking guide alongside a tutorial on binary search.',
+      'The save control should respond immediately. The article becomes available offline only when the download has finished.',
+      '## Storage budget',
+      'Show the size of the reading list before adding a large document. Let readers clear the cache or remove a single copy without changing the original bookmark.',
+      '## Acceptance criteria',
+      'After a network interruption, retry only the unfinished downloads. Keep the previous version of a saved article readable until the replacement is ready.',
+      'Measure the latency of opening a saved page in airplane mode. Check the title and first paragraph against the original document.',
+    ],
+  },
+].map(({ body, ...sample }, id) => {
+  const blocks = ['# ' + sample.title, ...body].map((line) => ({
+    tag: line.startsWith('## ') ? 'h4' : line.startsWith('# ') ? 'h3' : 'p',
+    text: normalizeWhitespace(line.replace(/^#{1,2} /, '')),
+  }));
+  return { ...sample, id, blocks, text: blocks.map((block) => block.text).join(' ') };
+});

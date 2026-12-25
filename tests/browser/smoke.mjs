@@ -3,7 +3,8 @@ import { strict as assert } from 'node:assert';
 import { spawn } from 'node:child_process';
 import { Buffer } from 'node:buffer';
 import { createServer } from 'node:http';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { unzipSync } from 'fflate';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
@@ -19,6 +20,19 @@ const name = brave ? 'Brave Browser' : 'Google Chrome';
 const binary = process.env.BROWSER_PATH ?? '/Applications/' + name + '.app/Contents/MacOS/' + name;
 const temp = mkdtempSync(join(tmpdir(), 'universal-find-'));
 let path = resolve('dist');
+if (process.argv.includes('archive')) {
+  const { name, version } = JSON.parse(readFileSync('package.json', 'utf8'));
+  const zip = unzipSync(readFileSync('releases/' + name + '-' + version + '.zip'));
+  path = join(temp, 'unpacked');
+  mkdirSync(join(path, 'assets'), { recursive: true });
+  mkdirSync(join(path, 'icons'));
+  for (const [file, bytes] of Object.entries(zip)) {
+    assert.match(file, /^(?:assets\/|icons\/)?[\w-]+\.(?:js|css|html|json|png)$/);
+    assert.ok(readFileSync('dist/' + file).equals(bytes));
+    writeFileSync(join(path, file), bytes);
+  }
+  log('Loaded release files from ZIP');
+}
 if (cross) {
   path = join(temp, 'fixture');
   cpSync('dist', path, { recursive: true });
@@ -39,6 +53,7 @@ const browser = spawn(
   binary,
   [
     '--headless=new',
+    ...(process.argv.includes('screenshots') ? ['--window-size=1440,1000'] : []),
     '--remote-debugging-pipe',
     '--enable-unsafe-extension-debugging',
     '--no-first-run',
@@ -199,6 +214,26 @@ try {
   assert.equal(await ui.evaluate('heading.textContent'), 'No matching text');
   await query(ui, 'Deep   Work');
   assert.equal(await ui.evaluate('results.childElementCount'), cross ? 2 : 1);
+  if (process.argv.includes('screenshots')) {
+    // Let the native popup resize to the rendered results before capturing it.
+    await until(
+      () =>
+        ui.evaluate(
+          'innerWidth >= document.body.offsetWidth && innerHeight >= document.body.offsetHeight',
+        ),
+      'popup resize',
+    );
+    const clip = await ui.evaluate(
+      '({x:0,y:0,width:document.body.offsetWidth,height:document.body.offsetHeight,scale:1})',
+    );
+    const { data } = await ui.call('Page.captureScreenshot', {
+      format: 'png',
+      clip,
+      captureBeyondViewport: false,
+    });
+    mkdirSync('test-results', { recursive: true });
+    writeFileSync('test-results/verified-popup.png', Buffer.from(data, 'base64'));
+  }
   await choose(ui, 1);
   const opened = () =>
     until(() => evaluate('!!document.querySelector("[data-universal-ctrl-f]")'), 'navigation');
@@ -277,9 +312,11 @@ try {
     const installed = performance.now();
     shadow = await toolbar(page);
     assert.equal(await counter(), '1 / 100');
+    const units = await evaluate('document.body.textContent.length');
+    assert.equal(units, 1070305);
     log(
       '10,000 paragraphs',
-      await evaluate('document.body.textContent.length'),
+      units,
       'UTF-16 units. Input to popup results',
       Math.round(scanned - start),
       'ms. Click to host detected',
@@ -287,6 +324,30 @@ try {
       'ms.',
     );
     await key(page, 'Escape');
+    if (process.argv.includes('measure')) {
+      const { build } = await import('vite');
+      const bundles = await build({
+        configFile: false,
+        logLevel: 'silent',
+        publicDir: false,
+        build: {
+          write: false,
+          target: 'es2022',
+          lib: { entry: 'scripts/measure.ts', name: 'Probe', formats: ['iife'] },
+        },
+      });
+      const chunk = [bundles].flat()[0].output.find((part) => part.type === 'chunk');
+      const local = await evaluate('(()=>{' + chunk.code + '\nreturn Probe.measure()})()');
+      log(
+        'SAMPLE ' +
+          JSON.stringify({
+            extract: Number(local.extract.toFixed(2)),
+            engine: Number(local.engine.toFixed(2)),
+            popup: Math.round(scanned - start),
+            toolbar: Math.round(installed - scanned),
+          }),
+      );
+    }
   }
   log('PASS');
 } finally {

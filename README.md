@@ -1,86 +1,126 @@
+<img src="public/icons/128.png" alt="Universal Ctrl+F logo" width="68" />
+
 # Universal Ctrl+F
 
-Search the readable text of open webpages and jump to a matching passage. Phase 1.5 adds a floating find bar, in-page highlights and circular navigation to the local, case-insensitive linear search.
+Search the text of open browser tabs and jump directly to the matching passage. A Manifest V3 extension for Chrome and Brave, built with strict TypeScript and Vite.
 
-![Universal Ctrl+F showing two matches for “search” on local sample pages](docs/popup.png)
+[Try the demo locally](#interactive-demo) · [Install](#installation) · [Architecture](#architecture) · [Performance](#performance) · [Privacy](PRIVACY.md) · [Release notes](RELEASE_NOTES.md)
 
-## Build and load
+## Find a passage across tabs
 
-Use npm and a Node.js version supported by the development tools. Node 22.22.2+ on the 22.x line, 24.15+ on the 24.x line, or 26+ works with the declared engine range. This project was tested with Node 26.5.0 and npm 11.17.0.
+A page title rarely contains the sentence you remember. Universal Ctrl+F searches readable page text across eligible tabs and windows. It shows an excerpt from each matching page and lets you open the exact words in context.
+
+- Search a literal word or phrase, ignoring case and differences in whitespace.
+- Start with the current page or explicitly grant access to other websites.
+- Click a highlighted occurrence in a snippet to select it, including phrases split across inline elements.
+- Move through all matches in the destination page with the keyboard or the floating toolbar.
+- Keep text and queries on the device, with no account or persistent search history.
+
+| Search popup                                           | Selected passage                                                                        |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| ![Popup with matches in two open tabs](docs/popup.png) | ![The second of three matches highlighted in a local test article](docs/navigation.png) |
+
+[View the dark page screenshot](docs/navigation-dark.png)
+
+## Interactive demo
+
+The [standalone website](website/) includes five original sample tabs. It imports the same search function as the extension. Try `cache`, `Kyoto` or a phrase of your own. Choose a result, navigate between hits and clear the query. The demo has no access to your real tabs.
 
 ```sh
 npm ci
-npm run build
+npm run site:dev
 ```
 
-1. Open `chrome://extensions` in Chrome or `brave://extensions` in Brave.
-2. Turn on **Developer mode**, choose **Load unpacked**, and select the project's **dist** directory.
-3. Pin **Universal Ctrl+F** from the browser's extensions menu.
-4. Visit a regular HTTP or HTTPS webpage and click the toolbar icon or use the shortcut.
+Open [the local interactive demo](http://127.0.0.1:4173/#demo). A hosted URL will be added after publication.
 
-Already using Phase 1? Rebuild and click **Reload** on the existing extension card. Keep the same unpacked directory so the browser can retain your shortcut and site access choices.
+[![Interactive demo using the local sample articles](docs/site-demo.png)](docs/site-demo.png)
 
-## Search
+## Installation
 
-Type a word or phrase to search the current page. Choose **Enable all tabs** and approve the browser prompt to include eligible tabs in other windows. The browser remembers that permission. Choose **Use current tab only** to remove the extension's broad website access.
+1. From a checkout, run `npm ci` and `npm run build`. If you already have the versioned release ZIP, extract it into a permanent directory instead.
+2. Open `chrome://extensions` or `brave://extensions`, enable **Developer mode** and choose **Load unpacked**.
+3. Select `dist/` or the extracted directory containing `manifest.json`. Pin the extension and open a normal webpage.
+4. Type a query. Choose **Enable all tabs** to include other webpages. **Use current tab only** revokes the broad grant.
 
-With all tabs enabled, an empty search shows a list of eligible tabs. Entering text shows one excerpt per matching tab, in browser order. The input accepts up to 256 characters. Spaces and line breaks are normalized, punctuation is literal, and partial words match. For example, `data base` matches those words across a line break, while `data` also matches `database`.
+| Action                                        | Default shortcut      |
+| --------------------------------------------- | --------------------- |
+| Open on macOS                                 | Control + Shift + F   |
+| Open on Windows or Linux                      | Alt + Shift + F       |
+| Navigate popup results                        | ↑ / ↓                 |
+| Open a result                                 | Enter                 |
+| Next / previous hit with the find bar focused | Enter / Shift + Enter |
+| Dismiss                                       | Escape                |
 
-Open a matching row to center its first hit, or click a specific highlighted word in the excerpt to jump to that occurrence. The selected passage is violet and the other hits are yellow. A compact toolbar shows the query and position. Click its text to return keyboard focus to the toolbar. A tab selected from an empty search opens normally.
-
-![The second of three matches, spanning two inline elements](docs/navigation.png)
-
-[View the same page in dark mode](docs/navigation-dark.png)
-
-| Action                                                | Shortcut                |
-| ----------------------------------------------------- | ----------------------- |
-| Open the popup on macOS                               | Control + Shift + F     |
-| Open the popup on Windows or Linux                    | Alt + Shift + F         |
-| Move through the results                              | ↑ or ↓                  |
-| Open the selected passage                             | Enter or click a result |
-| Next or previous occurrence with the find bar focused | Enter or Shift + Enter  |
-| Move between the on-page controls                     | Tab or Shift + Tab      |
-| Close the popup or dismiss the find bar               | Esc                     |
-
-To resolve a blank or conflicting shortcut, open `chrome://extensions/shortcuts` or `brave://extensions/shortcuts`. Find **Universal Ctrl+F**, edit **Activate the extension**, and press an available combination. On macOS the suggested key uses physical Control (⌃). The extension never resets a user assignment. The browser's built-in Find shortcut stays available.
-
-## Privacy and coverage
-
-- Opening the popup lists tab metadata. Page text is read after a nonblank query. Refining the query reuses the same in-memory snapshot. Clear the input to discard the snapshot or reopen the popup to refresh the tab list.
-- An event-driven extension service worker coordinates the switch when you select a result. The destination keeps its own text snapshot, query and ranges in memory while the find bar is open. Dismiss it with **×** or Escape. There are no external requests, analytics or persistent records of queries or page content.
-- The extension uses `activeTab` and `scripting` for user-initiated reads. Optional host access covers HTTP and HTTPS. The manifest disallows private browsing. The tab filter also excludes incognito tabs.
-- The reader skips form controls, editable regions, common hidden elements, and embedded frames. Ordinary visible page text may still include personal information.
-- Browser settings, the Chrome Web Store, local files, frozen or discarded tabs, and sites that deny injection may be unavailable. Text in images, canvas, shadow roots, embedded viewers, or unloaded areas of a page may be missing.
-- The reader has no character cutoff. A tab that takes more than 3.5 seconds to answer the popup can be skipped. Very large or rapidly changing documents can still be expensive.
-- When content moves, the reader compares text around the hit. Identical passages can be ambiguous. If the phrase disappears, the toolbar reports **No matches**. Exact centering is limited by scroll boundaries and page layout.
+Reassign the action at `chrome://extensions/shortcuts` or `brave://extensions/shortcuts` if the browser reports a conflict. The built-in Find shortcut remains available. To update an unpacked installation, rebuild in the same directory and select **Reload**.
 
 ## Architecture
 
-The [manifest](public/manifest.json) opens [index.html](index.html) from the toolbar or [action shortcut](https://developer.chrome.com/docs/extensions/reference/api/commands). Vite bundles the popup and copies the manifest and icons from `public/` to `dist/`.
+```mermaid
+flowchart TD
+  P[Popup] --> A[Tab and permission adapter]
+  A --> E[Main-frame text extraction]
+  E --> S[In-memory page snapshots]
+  S --> L[Linear literal search]
+  D[Demo sample articles] --> L
+  L --> R[Matching excerpts]
+  R -->|Extension selection| W[MV3 service worker]
+  W --> N[Destination document]
+  N --> M[Normalized offsets and DOM ranges]
+  M --> H[Highlights, scrolling and find bar]
+  R -->|Demo selection| V[Simulated tab reader]
+```
 
-| Path           | Responsibility                                                                                                |
-| -------------- | ------------------------------------------------------------------------------------------------------------- |
-| `src/browser/` | Manage site access, list eligible tabs, inject the reader, coordinate navigation and focus windows.           |
-| `src/content/` | Traverse the main document, map text to DOM ranges, paint highlights, scroll and manage the isolated toolbar. |
-| `src/search/`  | Scan plain documents, produce excerpts and identify a selected passage by its offset and context.             |
-| `src/popup/`   | Handle input, search state, keyboard navigation, permissions UI, rendering and styles.                        |
-| `src/shared/`  | Define the data exchanged between the search, browser and popup modules.                                      |
-| `src/utils/`   | Normalize whitespace and bound the wait for page reads.                                                       |
-| `tests/`       | Test matching, navigation, cleanup, browser APIs and UI. Browser fixtures live under `tests/browser/`.        |
+The popup and demo call a browser-independent TypeScript function. The reader uses an iterative DOM walk to skip hidden and editable subtrees. A Unicode-aware escaped literal pattern preserves original offsets. An ordered scan produces one excerpt per matching page.
 
-## Development
+The chosen passage carries a text offset and bounded context. The service worker targets the original document and coordinates activation after the popup closes. On the destination page, a second walk maps normalized text back to DOM ranges. A context comparison helps relocate a passage after edits. The CSS Custom Highlight API paints the results without rewriting the page. A closed shadow root isolates the toolbar.
 
-| Command                | Purpose                                                |
-| ---------------------- | ------------------------------------------------------ |
-| `npm run dev`          | Watch source files and rebuild the unpacked extension. |
-| `npm run build`        | Check types and produce a production build in `dist/`. |
-| `npm run typecheck`    | Run strict TypeScript checks without emitting files.   |
-| `npm test`             | Run the Vitest suite once.                             |
-| `npm run test:watch`   | Watch and rerun tests.                                 |
-| `npm run lint`         | Run ESLint with type-aware rules and fail on warnings. |
-| `npm run format:check` | Check formatting with Prettier.                        |
-| `npm run format`       | Apply Prettier formatting.                             |
+For a fixed query, scanning is linear in the total text length. For **V** visited nodes, **N** text units, **R** mapped runs and **F** matching fragments, building the destination ranges takes O(V + N + R + F) time and peak space. The selected index changes in O(1). Highlight updates and scrolling also depend on the active ranges and scrollable ancestors. See [development notes](DEVELOPMENT.md) for the full analysis.
 
-After changing files, reload the unpacked extension on the browser's extensions page and reopen the popup. Run a fresh build after changes to `public/`. The popup depends on extension APIs, so use the unpacked build for development.
+## Performance
 
-Run `node tests/browser/smoke.mjs chrome` or `node tests/browser/smoke.mjs brave` after building for a local, disposable-profile smoke test. See [DEVELOPMENT.md](DEVELOPMENT.md) for the complete browser matrix, platform paths, algorithm details, measurements and limitations.
+The original browser baseline used a controlled local page with 10,000 paragraphs, 1,070,305 UTF-16 units and 100 occurrences of `trajectory`. Each value is the median of three fresh-profile runs on macOS.
+
+| Browser | Input to popup results | Selection to toolbar detection |
+| ------- | ---------------------: | -----------------------------: |
+| Chrome  |                 140 ms |                          39 ms |
+| Brave   |                 159 ms |                          38 ms |
+
+The input interval includes a deliberate 100 ms delay, extraction, search, popup rendering and automation overhead. The toolbar interval ends when automation detects the host. These synthetic timings vary by device, content and tab count.
+
+Run `npm run benchmark` with both browsers installed, or `npm run benchmark -- chrome` for one. The [benchmark methodology](DEVELOPMENT.md#observed-performance) includes raw samples and separate measurements of extraction and engine execution.
+
+## Permissions and privacy
+
+The extension uses `activeTab` and `scripting` to search an eligible page after invocation. Cross-tab search requires optional HTTP and HTTPS site access. It excludes incognito tabs and skips form controls and common editable regions. Visible text can still contain sensitive information.
+
+Clear the query to discard the popup's text snapshot. Close the on-page toolbar to release its session. There are no external requests from the extension, analytics or stored page records. Read the [privacy policy](PRIVACY.md).
+
+## Development and testing
+
+Use Node 24.15+ on the 24.x line or Node 26 with npm. Start with `npm ci`. The extension uses native DOM APIs. Vitest and jsdom cover the search, extraction, popup and navigation logic. Browser checks use installed browsers with disposable profiles.
+
+| Command                                       | Purpose                                                   |
+| --------------------------------------------- | --------------------------------------------------------- |
+| `npm run dev`                                 | Rebuild the unpacked extension on source changes          |
+| `npm run typecheck` · `npm run lint`          | Run strict TypeScript and type-aware ESLint checks        |
+| `npm run format:check` · `npm run format`     | Check or apply Prettier formatting                        |
+| `npm test` · `npm run test:watch`             | Run automated tests once or in watch mode                 |
+| `npm run build` · `npm run validate`          | Build the extension and validate the production files     |
+| `npm run site:build` · `npm run site:preview` | Build and preview the independent website in `site-dist/` |
+| `npm run site:test`                           | Test the built website under a repository subpath         |
+| `npm run verify`                              | Run the complete CI checks and both builds                |
+| `npm run package`                             | Create and verify `releases/universal-ctrl-f-0.1.6.zip`   |
+
+Run `node tests/browser/smoke.mjs chrome archive` after packaging to load the extracted ZIP. Substitute `brave` to repeat the test in Brave. See the [browser test guide](DEVELOPMENT.md#reproduce-the-browser-checks) and [release guide](docs/RELEASING.md).
+
+## Compatibility and limits
+
+Chrome and Brave were exercised on macOS. Windows and Linux shortcuts still need physical verification. Other browsers have not been verified. The main-frame reader excludes internal pages, local files, embedded frames, shadow-root content, images and PDF viewers. A tab can be skipped after 3.5 seconds. Repeated identical context can make passage relocation ambiguous.
+
+## Roadmap and contributions
+
+Future work includes broader performance measurements, evaluating an inverted index and ranking, and additional browser adapters. The current release uses linear search.
+
+For a contribution, create a focused branch, include a regression test or a reproducible example, and run `npm run verify`. Describe browser-specific behavior and privacy implications in the pull request. Keep fixtures synthetic and omit generated builds, archives, credentials and personal browsing data.
+
+[Changelog](CHANGELOG.md) · [Engineering notes](DEVELOPMENT.md) · [Release checklist](docs/RELEASING.md)

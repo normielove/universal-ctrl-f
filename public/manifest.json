@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Universal Ctrl+F",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "background": { "service_worker": "background.js", "type": "module" },
-  "description": "Find matching passages in open tabs and switch to the right page. All searches stay on your device.",
+  "description": "Search text across open tabs, preview matching passages and jump to the exact words. All searches run on your device.",
   "incognito": "not_allowed",
   "permissions": ["activeTab", "scripting"],
   "optional_host_permissions": ["http://*/*", "https://*/*"],

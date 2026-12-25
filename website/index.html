@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Universal Ctrl+F · Search across open tabs</title>
+    <meta
+      name="description"
+      content="Search the text of your open tabs and jump to matching passages. A local browser extension for Chrome and Brave. Try the interactive sample tabs."
+    />
+    <link rel="icon" href="../public/icons/128.png" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body>
+    <svg aria-hidden="true" width="0" height="0" class="symbols">
+      <defs>
+        <symbol id="search" viewBox="0 0 24 24">
+          <circle cx="10.5" cy="10.5" r="7.5" />
+          <path d="m16 16 5 5" />
+        </symbol>
+        <symbol id="download" viewBox="0 0 24 24">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4" />
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></symbol>
+        <symbol id="shield" viewBox="0 0 24 24">
+          <path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5Z" />
+          <path d="m8.5 12 2.2 2.2 4.8-5" />
+        </symbol>
+        <symbol id="next" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+        <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+        <symbol id="tabs-icon" viewBox="0 0 24 24">
+          <rect x="3" y="6" width="18" height="14" rx="3" />
+          <path d="M7 3h10M3 11h18" />
+        </symbol>
+        <symbol id="target" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8" />
+          <circle cx="12" cy="12" r="3" />
+          <path d="M12 2v3m0 14v3M2 12h3m14 0h3" />
+        </symbol>
+        <symbol id="code" viewBox="0 0 24 24">
+          <path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16" />
+        </symbol>
+        <symbol id="tree" viewBox="0 0 24 24">
+          <circle cx="12" cy="5" r="3" />
+          <circle cx="5" cy="19" r="3" />
+          <circle cx="19" cy="19" r="3" />
+          <path d="M12 8v4m-7 4v-4h14v4" />
+        </symbol>
+        <symbol id="map" viewBox="0 0 24 24">
+          <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+          <circle cx="12" cy="10" r="3" />
+        </symbol>
+        <symbol id="chart" viewBox="0 0 24 24"><path d="M3 4v16h18M7 14l5-6 4 3 5-6" /></symbol>
+        <symbol id="box" viewBox="0 0 24 24">
+          <path d="m12 2 9 5v10l-9 5-9-5V7Zm0 10v10M3 7l9 5 9-5" />
+        </symbol>
+      </defs>
+    </svg>
+    <a class="skip" href="#demo">Skip to demo</a>
+    <header class="nav" id="home">
+      <div class="wrap">
+        <a class="brand" href="#home"
+          ><img src="../public/icons/128.png" alt="" width="31" height="31" />Universal Ctrl+F</a
+        >
+        <nav id="links" aria-label="Main">
+          <a href="#demo">Demo</a><a href="#features">Features</a><a href="#privacy">Privacy</a
+          ><a href="#faq">FAQ</a><!--repository-->
+        </nav>
+        <a class="button quiet compact" href="#install"
+          ><svg><use href="#download" /></svg>Install<span> extension</span></a
+        >
+        <button
+          class="mobile-menu"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+          aria-controls="links"
+        >
+          <svg viewBox="0 0 24 24"><path d="M3 7h18M3 16h18" /></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="hero wrap">
+        <div class="hero-text">
+          <h1>
+            Search every open tab.<br /><span>Jump directly to<br />the answer.</span>
+          </h1>
+          <p>
+            Find text across your open tabs, preview matching passages, and jump straight to the
+            words you need.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="#demo"
+              ><svg viewBox="0 0 24 24"><path d="m6 4 13 8-13 8Z" fill="currentColor" /></svg>Try
+              live demo</a
+            ><a class="button quiet" href="#how"
+              >How it works <svg><use href="#arrow" /></svg
+            ></a>
+          </div>
+          <div class="compatibility">
+            <svg viewBox="0 0 24 24" class="browser-logo" aria-label="Chrome">
+              <circle cx="12" cy="12" r="11" fill="#f1b634" />
+              <path fill="#ec6254" d="M2.5 6.5A11 11 0 0 1 21.53 6.5H12v5.5l-4 2Z" />
+              <path fill="#55b77a" d="M2.5 6.5a11 11 0 0 0 9.5 16.5l4.7-8.3-6 5Z" />
+              <circle cx="12" cy="12" r="5.2" fill="#548cfd" stroke="white" stroke-width="1.6" />
+            </svg>
+            <svg viewBox="0 0 24 24" class="browser-logo" aria-label="Brave">
+              <path fill="#fb602e" d="m2 5 3-4 3 1h8l3-1 3 4-1 2 1 2-3 10-7 4-7-4L2 9l1-2Z" />
+              <path
+                fill="white"
+                d="M6 5h12l1 3-3 2 1 4-2 2-3-2-3 2-2-2 1-4-3-2Zm2.5 3 2.5 2-1 3h4l-1-3 2.5-2-3.5 1Zm1 9 2.5-1.5 2.5 1.5-2.5 2Z"
+              />
+            </svg>
+            Chrome &amp; Brave <i></i><svg><use href="#shield" /></svg>Local only
+          </div>
+        </div>
+        <div class="art" aria-hidden="true">
+          <img src="./keys.svg" alt="" width="760" height="540" />
+        </div>
+      </section>
+
+      <section class="wrap demo" id="demo" aria-labelledby="demo-title">
+        <div class="demo-top">
+          <div>
+            <h2 id="demo-title">Interactive demo</h2>
+            <span class="sample">5 sample tabs</span>
+          </div>
+          <div class="suggestions">
+            Try <button>cache</button><button>binary search</button><button>Kyoto</button
+            ><button>latency</button>
+          </div>
+        </div>
+        <div class="browser">
+          <div class="chrome">
+            <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div id="tabs" aria-label="Sample webpages" role="group"></div>
+          </div>
+          <div class="workspace">
+            <div class="sidebar">
+              <div class="field">
+                <svg><use href="#search" /></svg
+                ><input
+                  id="query"
+                  maxlength="256"
+                  value="cache"
+                  aria-label="Search sample tabs"
+                  aria-controls="results"
+                  placeholder="Search sample tabs…"
+                  autocomplete="off"
+                  spellcheck="false"
+                  autocapitalize="off"
+                />
+                <button id="clear" aria-label="Clear search">
+                  <svg><use href="#close" /></svg>
+                </button>
+              </div>
+              <div class="summary" id="summary" role="status"></div>
+              <div id="results"></div>
+            </div>
+            <div class="reader">
+              <div class="bar">
+                <div class="domain">
+                  <svg viewBox="0 0 24 24">
+                    <rect x="5" y="10" width="14" height="11" rx="3" />
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg
+                  ><span id="domain"></span>
+                </div>
+                <div id="controls">
+                  <output id="counter" aria-live="polite"></output
+                  ><button id="prev" title="Previous match" aria-label="Previous match">
+                    <svg><use href="#next" /></svg></button
+                  ><button id="next-hit" title="Next match" aria-label="Next match">
+                    <svg><use href="#next" /></svg>
+                  </button>
+                </div>
+              </div>
+              <article id="page" tabindex="0" aria-label="Sample article"></article>
+            </div>
+          </div>
+        </div>
+        <p class="caption">
+          <svg><use href="#shield" /></svg> This demo searches sample pages only. Your browser tabs
+          stay private.
+        </p>
+        <noscript>Enable JavaScript to try the sample search.</noscript>
+      </section>
+
+      <section class="wrap section" id="features">
+        <div class="eyebrow">Features</div>
+        <h2>From a phrase to the right place.</h2>
+        <div class="features">
+          <div>
+            <svg><use href="#tabs-icon" /></svg>
+            <h3>Search across windows</h3>
+            <p>Find words in the text of open webpages, even when the titles give you no clues.</p>
+          </div>
+          <div>
+            <svg><use href="#search" /></svg>
+            <h3>See the context</h3>
+            <p>
+              Read the words around a match before you switch tabs. Select a specific hit in the
+              preview.
+            </p>
+          </div>
+          <div>
+            <svg><use href="#target" /></svg>
+            <h3>Land on the passage</h3>
+            <p>
+              Jump to the highlighted words and move through every occurrence with Enter or Shift +
+              Enter.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section id="how" class="wrap section split">
+        <div>
+          <div class="eyebrow">How it works</div>
+          <h2>One shortcut.<br />Three steps.</h2>
+          <ol>
+            <li>
+              <h3>Open the extension</h3>
+              <p>
+                Click its icon or press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>F</kbd> on macOS. Use
+                <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>F</kbd> on Windows or Linux.
+              </p>
+            </li>
+            <li>
+              <h3>Type a word or phrase</h3>
+              <p>
+                Search the current page or choose <strong>Enable all tabs</strong> to include
+                accessible sites.
+              </p>
+            </li>
+            <li>
+              <h3>Choose a match</h3>
+              <p>
+                Click a result or press Enter. The find bar keeps your place until you dismiss it
+                with Escape.
+              </p>
+            </li>
+          </ol>
+        </div>
+        <div class="gallery">
+          <div class="gallery-tabs" role="group" aria-label="Extension screenshots">
+            <button aria-pressed="true">Popup</button
+            ><button aria-pressed="false">Light page</button
+            ><button aria-pressed="false">Dark page</button>
+          </div>
+          <div class="shots">
+            <img
+              loading="lazy"
+              src="../docs/popup.png"
+              alt="Extension popup with results from two sample sites"
+            />
+            <img
+              hidden
+              loading="lazy"
+              src="../docs/navigation.png"
+              alt="Find bar showing the second match on a light page"
+            />
+            <img
+              hidden
+              loading="lazy"
+              src="../docs/navigation-dark.png"
+              alt="Find bar and highlighted text on a dark page"
+            />
+          </div>
+          <p>Captured in Chrome using local test pages</p>
+        </div>
+      </section>
+      <section id="privacy" class="wrap section split">
+        <div>
+          <div class="eyebrow">Privacy &amp; permissions</div>
+          <h2>Your text stays<br />on your device.</h2>
+          <p>
+            Start with just the current tab. Access to other websites is optional, and you can
+            revoke it at any time.
+          </p>
+          <p>
+            The extension skips private windows, form controls and editable fields. It keeps
+            searches in memory, with no account, analytics or saved search history.
+          </p>
+          <a class="text-link" href="./privacy.html">Read the privacy policy →</a>
+        </div>
+        <div class="performance">
+          <h3>Measured search latency</h3>
+          <p>10,000 paragraphs · 100 matching passages</p>
+          <div class="metric">Chrome <strong>140 ms</strong></div>
+          <div class="track"><div></div></div>
+          <div class="metric">Brave <strong>159 ms</strong></div>
+          <div class="track brave"><div></div></div>
+          <p>
+            Median of three controlled runs per browser on macOS. Includes a 100 ms typing delay and
+            automation overhead.
+          </p>
+          <details>
+            <summary>Measurement details</summary>
+            <p>
+              The synthetic page contained 1,070,305 UTF-16 units. Each run timed the interval from
+              input to popup results. These Phase 1.5 measurements are a local baseline. Performance
+              varies with hardware, content and tab count.
+            </p>
+          </details>
+        </div>
+      </section>
+      <section class="wrap section split" id="install">
+        <div>
+          <div class="eyebrow">Installation</div>
+          <h2>Load it locally.</h2>
+          <p>
+            Version
+            <!--version-->
+            · Developer mode for Chrome and Brave
+          </p>
+          <div class="install-links">
+            <a href="./release.html">Release notes →</a><!--releases--><!--repository-->
+          </div>
+        </div>
+        <ol>
+          <li>
+            <h3>Get the extension</h3>
+            <p><!--obtain--></p>
+          </li>
+          <li>
+            <h3>Extract the ZIP</h3>
+            <p>
+              Keep the extracted folder somewhere permanent. It should contain
+              <code>manifest.json</code>.
+            </p>
+          </li>
+          <li>
+            <h3>Load unpacked</h3>
+            <p>
+              Open <code>chrome://extensions</code> or <code>brave://extensions</code>. Enable
+              Developer mode, choose <strong>Load unpacked</strong> and select the extracted folder.
+            </p>
+          </li>
+        </ol>
+      </section>
+      <section id="faq" class="wrap section split">
+        <div>
+          <div class="eyebrow">FAQ</div>
+          <h2>Common questions</h2>
+        </div>
+        <div>
+          <details>
+            <summary>Can this demo see my real tabs?</summary>
+            <p>
+              No. It uses five sample articles bundled with this page. Only the installed extension
+              can request website access.
+            </p>
+          </details>
+          <details>
+            <summary>Which pages can I search?</summary>
+            <p>
+              Regular HTTP and HTTPS webpages that allow extension access. Browser settings, private
+              windows, PDFs, images and embedded frames are outside the reader’s scope.
+            </p>
+          </details>
+          <details>
+            <summary>Can I change the keyboard shortcut?</summary>
+            <p>
+              Yes. Visit <code>chrome://extensions/shortcuts</code> or
+              <code>brave://extensions/shortcuts</code> and edit the activation shortcut for
+              Universal Ctrl+F.
+            </p>
+          </details>
+          <details>
+            <summary>What happens when a page changes?</summary>
+            <p>
+              The find bar refreshes after page edits and tries to keep the same passage selected.
+              If all matches disappear, the bar reports no matches. Reopen the popup for a fresh
+              list of tabs.
+            </p>
+          </details>
+          <details>
+            <summary>How do I turn off cross-tab search?</summary>
+            <p>
+              Choose <strong>Use current tab only</strong> in the extension popup. You can also
+              manage site permissions in your browser’s extension settings.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="#home"
+        ><img src="../public/icons/128.png" alt="" width="24" height="24" />Universal Ctrl+F</a
+      ><a href="./privacy.html">Privacy</a
+      ><a href="./release.html">Release notes</a><!--repository--><a href="#home">Back to top ↑</a>
+    </footer>
+  </body>
+</html>

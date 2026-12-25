@@ -1,5 +1,20 @@
 # Development notes
 
+## Phase 1.6 · v0.1.6
+
+Commit `fcd8255` preserves Phase 1.5. The release candidate keeps its extension search behavior and permissions. Tooling and the product website live outside the extension bundle.
+
+- `npm run build` uses `tsconfig.extension.json` and `vite.config.ts` for `dist/`. The independent `vite.site.ts` builds the three pages under `website/` to `site-dist/` with relative assets. Only website output is deployed. The shared logo and browser screenshots are explicit build inputs.
+- The website derives normalized text and the displayed article from the same blocks in `website/samples.ts`. The ordinary `searchPages` function supplies results. The demo uses the shared literal pattern to map hits across blocks, creates text nodes and marks and scrolls just its reader. It imports no browser adapter. `SITE_REPOSITORY` provides optional GitHub links at build time.
+- The site packages Inter locally from Fontsource and includes the font license. Playwright Core drives installed browsers for layout checks. The package script uses fflate to write and verify the ZIP. All three are development dependencies. No package is loaded from a CDN.
+- `npm run verify` is the shared CI command. `npm run package` builds and validates the extension. See [release and Pages instructions](docs/RELEASING.md), [store preparation](docs/STORE.md), [policy](PRIVACY.md) and [changelog](CHANGELOG.md).
+
+After a site build, run `npm run site:test` or `npm run site:test -- brave` to test the site under `/universal-ctrl-f/` with an installed browser. The test checks the demo, navigation, local assets and responsive layouts from 320 to 1440 CSS pixels. Run `npm run site:test -- screenshots` to refresh the four website captures in `docs/`. With the preview running, `npm run site:test -- local` checks the root URL on port 4173.
+
+After packaging, `node tests/browser/smoke.mjs chrome archive screenshots` loads the extracted release and captures the current-page popup in `test-results/verified-popup.png`. It also refreshes both navigation images in `docs/`. The two-tab popup in the README comes from a separate local fixture.
+
+The remaining sections explain how the original extension works and how the measurements were made.
+
 ## Phase 1.5 · v0.1.5
 
 Phase 1 is preserved in local commit `9b6e4ce`. Phase 1.5 keeps the linear search and adds passage selection, scrolling, page highlights and an accessible find bar. The implementation uses TypeScript and platform APIs. All packages in `package.json` are development dependencies. No dependency or permission was added for this phase.
@@ -93,7 +108,7 @@ The trade-off is a second traversal of the selected document. It captures change
 
 ## Verification
 
-Run `npm ci` on a fresh checkout, then run the commands below. The build includes `tsc --noEmit`.
+Run `npm ci` on a fresh checkout, then run the commands below. The extension build type-checks its own entry points. The full type check also covers tests, benchmark code and the website.
 
 ```sh
 npm run typecheck
@@ -132,6 +147,21 @@ Three fresh production-profile runs per browser used 10,000 paragraphs and 1,070
 | Brave   | 159, 159, 143           | 159    | 39, 38, 37                               | 38     |
 
 The first interval includes the 100 ms input delay, extraction, message transfer, search and rendering the popup state. The second starts before locating and clicking the result and ends when the automation observes the toolbar host. Both include DevTools overhead and polling at 25 ms intervals. The second interval ends before confirming visual paint or scroll completion. The test checks scrolling separately on the smaller fixture. Treat these as local smoke measurements. They do not isolate algorithm runtime or predict latency across many large tabs.
+
+### Reproducible phase 1.6 measurements
+
+Run `npm run benchmark` from the project root. For one browser use `npm run benchmark -- chrome` or `npm run benchmark -- brave`. Set `BROWSER_PATH` for a custom installation and select just that browser. The driver builds the extension and launches the synthetic smoke fixture three times per browser, each in a fresh profile. It verifies the body length and count before reporting medians. The script never connects to a personal profile.
+
+After the end-to-end measurement, the harness dismisses the toolbar and runs an in-memory Vite bundle of `scripts/measure.ts` in the same local fixture. It warms up extraction and search once. Browser `performance.now()` measures another call to `extractPageText`, then a separate call to `searchPages` on the pre-extracted string. These calls exclude browser messaging, input delay and rendering. The engine produces a first-hit excerpt. Counting and highlighting all occurrences happen separately on the selected page.
+
+Release-candidate measurements in milliseconds on the same synthetic input are shown below. Each cell lists the observed samples followed by their median in parentheses.
+
+| Browser | Extraction              | Engine               | Input to popup      | Selection to toolbar host |
+| ------- | ----------------------- | -------------------- | ------------------- | ------------------------- |
+| Chrome  | 13.7, 13.0, 13.7 (13.7) | 7.6, 7.4, 7.7 (7.6)  | 164, 136, 141 (141) | 44, 38, 44 (44)           |
+| Brave   | 13.3, 13.5, 13.0 (13.3) | 11.4, 7.5, 7.9 (7.9) | 142, 143, 141 (142) | 38, 38, 36 (38)           |
+
+The original 140 ms and 159 ms medians above remain the published baseline. The independent timings are separate executions. They should not be added together or interpreted as a measured improvement between builds.
 
 ### Manual browser checks
 

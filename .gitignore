@@ -1,5 +1,13 @@
 node_modules/
 dist/
+site-dist/
+releases/
+*.zip
+*.key
+.npmrc
+.aws/
+secrets/
+test-results/
 coverage/
 .vite/
 *.log
